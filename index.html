@@ -90,12 +90,6 @@ function displayMaster(){
    dot.className="dot warning";title.textContent="Signup ON · Check required";
    description.textContent="Automation health is unknown or outdated. Check Admin.";return;
  }
- // The most recent failed run is historical, not proof that the next run will fail.
- // Surface it as a warning, without treating the system as verified ready.
- if(d.github?.lastRunConclusion==="failure"){
-   dot.className="dot warning";title.textContent="Signup ON · Check required";
-   description.textContent="The previous GitHub run failed. Check Admin before the next signup.";return;
- }
  dot.className="dot on";title.textContent="Automatic signup is ON · Ready";
  description.textContent="Signup enabled; cron-job and GitHub workflow confirmed active. Future success cannot be guaranteed.";
 }
