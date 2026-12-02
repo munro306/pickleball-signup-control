@@ -40,13 +40,30 @@
 .compactTimers .countValue{font-size:clamp(16px,4.2vw,20px);letter-spacing:0}
 </style><style>
 .vacationBadge{display:inline-block;margin-top:6px;padding:5px 9px;border-radius:9px;background:#fff1d6;color:#854d0e;font-size:12px;font-weight:750;line-height:1.3}
+</style><style>
+/* Make the entire session card reflect its saved selection. */
+.dayCard.sessionIncluded{background:#ecfdf3;border-color:#86d9a8;box-shadow:inset 0 0 0 1px #c8efd6}
+.dayCard.sessionSkipped{background:#fff1f2;border-color:#f5adb5;box-shadow:inset 0 0 0 1px #ffe0e4}
+.dayCard.sessionIncluded .dayName{color:#14532d}
+.dayCard.sessionSkipped .dayName{color:#881337}
+.dayCard.sessionIncluded .badge{background:#bbf7d0;color:#14532d}
+.dayCard.sessionSkipped .badge{background:#fecdd3;color:#881337}
+.pausedSelectionNote{font-size:12px;line-height:1.4;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:8px 10px;margin:7px 0 0}
+</style><style>
+/* Strong state-based styling, applied only after saved Firebase preferences load. */
+.dayGrid .dayCard[data-selection="included"]{background-color:#dcfce7!important;border:2px solid #4ade80!important}
+.dayGrid .dayCard[data-selection="skipped"]{background-color:#ffe4e6!important;border:2px solid #fda4af!important}
+.dayGrid .dayCard[data-selection="included"] .dayName{color:#166534}
+.dayGrid .dayCard[data-selection="skipped"] .dayName{color:#9f1239}
+.compactTimers .countValue{font-size:clamp(13px,3.5vw,18px);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:360px){.compactTimers .countGrid{grid-template-columns:1fr}}
 </style></head><body><main class="container"><header class="appHeader"><div class="appName">🏓 Pickleball signup</div><button id="adminTab" class="navButton" type="button" aria-label="Open admin">⚙ Admin</button><button id="controlsTab" class="navButton hidden" type="button" aria-label="Back to signup controls">‹ Back</button></header>
 <section id="controlsView" class="view active">
 <section class="card primaryCard"><div class="statusRow"><span id="statusDot" class="dot"></span><div><h2 id="statusTitle" class="statusTitle">Connecting...</h2><div id="vacationBadge" class="vacationBadge hidden"></div><div id="statusDescription" class="description hidden"></div></div></div><button id="toggleButton" class="mainButton loadingButton" disabled>Connecting...</button><div id="mainMessage" class="message hidden" role="alert"></div></section>
 
 
 
-<section class="card"><h2 class="sectionTitle">Session preferences</h2><p class="sectionDescription">Choose which sessions to book next week.</p><div class="dayGrid"><div class="dayCard"><div class="dayHeader"><div><div class="dayName">Wednesday</div><div id="wednesdayDate" class="dayDate">Calculating...</div><div class="dayTime">11:00 AM–1:30 PM</div></div><span id="wednesdayBadge" class="badge badgeSkipped">Loading</span></div><button id="wednesdayButton" class="includedButton" disabled>Loading...</button></div><div class="dayCard"><div class="dayHeader"><div><div class="dayName">Friday</div><div id="fridayDate" class="dayDate">Calculating...</div><div class="dayTime">12:30 PM–3:00 PM</div></div><span id="fridayBadge" class="badge badgeSkipped">Loading</span></div><button id="fridayButton" class="includedButton" disabled>Loading...</button></div></div></section>
+<section class="card"><h2 class="sectionTitle">Session preferences</h2><p class="sectionDescription">Choose which sessions to book next week.</p><p id="pausedSelectionNote" class="pausedSelectionNote hidden">Signups are paused. You can change selections now; they will only be booked after you resume.</p><div class="dayGrid"><div class="dayCard"><div class="dayHeader"><div><div class="dayName">Wednesday</div><div id="wednesdayDate" class="dayDate">Calculating...</div><div class="dayTime">11:00 AM–1:30 PM</div></div><span id="wednesdayBadge" class="badge badgeSkipped">Loading</span></div><button id="wednesdayButton" class="includedButton" disabled>Loading...</button></div><div class="dayCard"><div class="dayHeader"><div><div class="dayName">Friday</div><div id="fridayDate" class="dayDate">Calculating...</div><div class="dayTime">12:30 PM–3:00 PM</div></div><span id="fridayBadge" class="badge badgeSkipped">Loading</span></div><button id="fridayButton" class="includedButton" disabled>Loading...</button></div></div></section>
 
 <section class="card nextRun compactTimers"><div class="nextRunLabel">NEXT SIGNUP WINDOW</div><div id="nextRunDate" class="nextRunDate">Calculating...</div><div class="countGrid"><div class="countBox"><div class="countLabel">Automation trigger</div><div id="triggerCountdown" class="countValue" aria-live="off">Calculating...</div><div class="countWhen">Friday at 6:45 PM Regina time</div></div><div class="countBox"><div class="countLabel">Registration opens</div><div id="signupCountdown" class="countValue" aria-live="off">Calculating...</div><div class="countWhen">Friday at 7:00 PM Regina time</div></div></div><div id="countdownNote" class="nextRunNote">Scheduled times only.</div><div class="nextRunNote"></div></section><section class="card"><h2 class="sectionTitle">Upcoming registrations</h2><p class="sectionDescription"></p><div id="registrations" class="registrationGrid"></div><div id="registrationsEmpty" class="empty">No upcoming registrations recorded yet.</div></section><details class="card vacationCard" id="vacationDetails"><summary id="vacationSummary">🏖️ Vacation settings</summary><p class="sectionDescription">Sessions during your vacation will be skipped.</p><div class="dateGrid"><label>Away from<input type="date" id="pauseFrom"></label><label>Returning<input type="date" id="pauseUntil"></label></div><button id="saveVacationButton" class="secondaryButton" disabled>Save vacation dates</button><button id="clearVacationButton" class="secondaryButton" disabled>Clear vacation dates</button><div id="vacationStatus" class="vacationStatus"></div><div id="vacationMessage" class="message"></div></details><section class="card"><h2 class="sectionTitle">Last automation run</h2><div id="latestResult" class="latest"><div id="latestMessage" class="statusTitle">No result recorded yet</div><div id="latestDetail" class="description">The next automated run will update this section.</div></div></section></section>
 <section id="adminView" class="view"><section class="card"><h2 class="sectionTitle">Automation health</h2><div id="scheduleHealth" class="healthLine">⚪ Cron-job: awaiting live check</div><div id="githubHealth" class="healthLine">⚪ GitHub workflow: awaiting live check</div><div class="smallNote">Health checks are refreshed by a separate GitHub workflow approximately every two hours. Status may be delayed. No secret tokens are stored on this page.</div></section><section class="card primaryCard"><h2 class="sectionTitle">Registration performance</h2><p class="sectionDescription">Most recent 20 automation attempts.</p><div class="metricGrid"><div class="metric"><div id="successRate" class="metricValue">—</div><div class="metricLabel">Success rate</div></div><div class="metric"><div id="averageTime" class="metricValue">—</div><div class="metricLabel">Average completion</div></div><div class="metric"><div id="fastestTime" class="metricValue">—</div><div class="metricLabel">Fastest completion</div></div><div class="metric"><div id="attemptCount" class="metricValue">0</div><div class="metricLabel">Attempts retained</div></div></div></section><section class="card"><h2 class="sectionTitle">Recent attempts</h2><div id="attempts"></div><div id="attemptsEmpty" class="empty">No registration attempts recorded yet.</div></section></section><div id="connection" class="connection">Starting application...</div></main>
@@ -88,7 +105,13 @@ function updateDatesAndCountdowns(){
  else if(trigger>release){$("countdownNote").textContent="This week's 6:45 PM trigger time has passed. Registration opens at 7:00 PM; the trigger countdown now shows next Friday."}
  else{$("countdownNote").textContent="Scheduled times, not confirmed execution."}
 }
-function friendlyCountdown(ms){let t=Math.max(0,Math.ceil(ms/1000));if(t<3600){const m=Math.floor(t/60),sec=t%60;return `${m}m ${String(sec).padStart(2,"0")}s`;}const d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60);return (d?`${d}d `:"")+`${h}h ${m}m`;}
+function friendlyCountdown(ms){
+ let t=Math.max(0,Math.ceil(ms/1000));
+ const d=Math.floor(t/86400);t%=86400;
+ const h=Math.floor(t/3600);t%=3600;
+ const m=Math.floor(t/60),sec=t%60;
+ return (d?`${d}d `:"")+(d||h?`${h}h `:"")+`${m}m ${String(sec).padStart(2,"0")}s`;
+}
 function countdown(ms){let s=Math.max(0,Math.ceil(ms/1000));const days=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);const sec=s%60;return [days,h,m,sec].map(n=>String(n).padStart(2,"0")).join(":")}
 updateDatesAndCountdowns();setInterval(()=>{updateDatesAndCountdowns();if(settingsLoaded)displayMaster()},1000);window.addEventListener("offline",()=>{controlFromCache=true;if(settingsLoaded)displayMaster()});window.addEventListener("online",()=>{if(settingsLoaded)displayMaster()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDatesAndCountdowns()});
 function prettyDate(v){if(!v)return"";return new Date(v+"T12:00:00Z").toLocaleDateString("en-CA",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"})}
@@ -114,6 +137,7 @@ function showConnectionError(msg){controlError=true;$("mainMessage").textContent
 function displayMaster(){
  updateVacationBadge();
  const on=settings.enabled;
+ $("pausedSelectionNote").classList.toggle("hidden",on);
  const dot=$("statusDot"), title=$("statusTitle"), description=$("statusDescription");
  const button=$("toggleButton");
  button.textContent=on?"Pause signups":"Resume signups";
@@ -144,7 +168,7 @@ function displayMaster(){
  description.textContent="Signup enabled. Scheduler and GitHub are ready.";
 }
 
-function displayDay(on,b,bn,label,date){$(b).textContent=on?"Included":"Skipped";$(b).className="badge "+(on?"badgeIncluded":"badgeSkipped");$(bn).textContent=(on?"Skip ":"Include ")+sessionShortNoWeekday(date);$(bn).className=on?"includedButton":"skippedButton";$(bn).disabled=false}
+function displayDay(on,b,bn,label,date){$(b).textContent=on?"✓ Included":"✕ Skipped";$(b).className="badge "+(on?"badgeIncluded":"badgeSkipped");$(bn).textContent=(on?"Skip ":"Include ")+sessionShortNoWeekday(date);$(bn).className=on?"includedButton":"skippedButton";$(bn).disabled=false;const card=$(b).closest(".dayCard");card.dataset.selection=on?"included":"skipped";card.classList.toggle("sessionIncluded",on);card.classList.toggle("sessionSkipped",!on)}
 function displayVacation(){$("pauseFrom").value=settings.pauseFrom||"";$("pauseUntil").value=settings.pauseUntil||"";$("saveVacationButton").disabled=false;$("clearVacationButton").disabled=false;if(settings.pauseFrom&&settings.pauseUntil){$("vacationStatus").style.display="block";$("vacationStatus").textContent="Signup will skip sessions from "+prettyDate(settings.pauseFrom)+" through the day before "+prettyDate(settings.pauseUntil)+"."}else $("vacationStatus").style.display="none"}
 try{
  if(typeof firebase==="undefined")throw new Error("Firebase library did not load.");firebase.initializeApp(firebaseConfig);const db=firebase.firestore();const controlRef=db.collection("config").doc("control");
