@@ -57,6 +57,12 @@
 .dayGrid .dayCard[data-selection="skipped"] .dayName{color:#9f1239}
 .compactTimers .countValue{font-size:clamp(13px,3.5vw,18px);font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:360px){.compactTimers .countGrid{grid-template-columns:1fr}}
+</style><style>
+.liveRunCard{background:#eff6ff;border-color:#93c5fd;padding:13px 15px}
+.liveRunCard.liveStale{background:#fffbeb;border-color:#fbbf24}
+.liveTitle{font-size:17px;font-weight:800;line-height:1.35}
+.liveDetail{font-size:12px;color:#475569;margin-top:5px;line-height:1.4}
+.liveTimer{font-size:27px;font-weight:850;font-variant-numeric:tabular-nums;margin-top:8px;color:#1d4ed8}
 </style></head><body><main class="container"><header class="appHeader"><div class="appName">🏓 Pickleball signup</div><button id="adminTab" class="navButton" type="button" aria-label="Open admin">⚙ Admin</button><button id="controlsTab" class="navButton hidden" type="button" aria-label="Back to signup controls">‹ Back</button></header>
 <section id="controlsView" class="view active">
 <section class="card primaryCard"><div class="statusRow"><span id="statusDot" class="dot"></span><div><h2 id="statusTitle" class="statusTitle">Connecting...</h2><div id="vacationBadge" class="vacationBadge hidden"></div><div id="statusDescription" class="description hidden"></div></div></div><button id="toggleButton" class="mainButton loadingButton" disabled>Connecting...</button><div id="mainMessage" class="message hidden" role="alert"></div></section>
@@ -65,7 +71,11 @@
 
 <section class="card"><h2 class="sectionTitle">Session preferences</h2><p class="sectionDescription">Choose which sessions to book next week.</p><p id="pausedSelectionNote" class="pausedSelectionNote hidden">Signups are paused. You can change selections now; they will only be booked after you resume.</p><div class="dayGrid"><div class="dayCard"><div class="dayHeader"><div><div class="dayName">Wednesday</div><div id="wednesdayDate" class="dayDate">Calculating...</div><div class="dayTime">11:00 AM–1:30 PM</div></div><span id="wednesdayBadge" class="badge badgeSkipped">Loading</span></div><button id="wednesdayButton" class="includedButton" disabled>Loading...</button></div><div class="dayCard"><div class="dayHeader"><div><div class="dayName">Friday</div><div id="fridayDate" class="dayDate">Calculating...</div><div class="dayTime">12:30 PM–3:00 PM</div></div><span id="fridayBadge" class="badge badgeSkipped">Loading</span></div><button id="fridayButton" class="includedButton" disabled>Loading...</button></div></div></section>
 
-<section class="card nextRun compactTimers"><div class="nextRunLabel">NEXT SIGNUP WINDOW</div><div id="nextRunDate" class="nextRunDate">Calculating...</div><div class="countGrid"><div class="countBox"><div class="countLabel">Automation trigger</div><div id="triggerCountdown" class="countValue" aria-live="off">Calculating...</div><div class="countWhen">Friday at 6:45 PM Regina time</div></div><div class="countBox"><div class="countLabel">Registration opens</div><div id="signupCountdown" class="countValue" aria-live="off">Calculating...</div><div class="countWhen">Friday at 7:00 PM Regina time</div></div></div><div id="countdownNote" class="nextRunNote">Scheduled times only.</div><div class="nextRunNote"></div></section><section class="card"><h2 class="sectionTitle">Upcoming registrations</h2><p class="sectionDescription"></p><div id="registrations" class="registrationGrid"></div><div id="registrationsEmpty" class="empty">No upcoming registrations recorded yet.</div></section><details class="card vacationCard" id="vacationDetails"><summary id="vacationSummary">🏖️ Vacation settings</summary><p class="sectionDescription">Sessions during your vacation will be skipped.</p><div class="dateGrid"><label>Away from<input type="date" id="pauseFrom"></label><label>Returning<input type="date" id="pauseUntil"></label></div><button id="saveVacationButton" class="secondaryButton" disabled>Save vacation dates</button><button id="clearVacationButton" class="secondaryButton" disabled>Clear vacation dates</button><div id="vacationStatus" class="vacationStatus"></div><div id="vacationMessage" class="message"></div></details><section class="card"><h2 class="sectionTitle">Last automation run</h2><div id="latestResult" class="latest"><div id="latestMessage" class="statusTitle">No result recorded yet</div><div id="latestDetail" class="description">The next automated run will update this section.</div></div></section></section>
+<section id="liveRunCard" class="card liveRunCard hidden" aria-live="polite">
+  <div class="liveTitle" id="liveRunTitle">Automation running</div>
+  <div id="liveRunDetail" class="liveDetail"></div>
+  <div id="liveRunTimer" class="liveTimer hidden"></div>
+</section><section class="card"><h2 class="sectionTitle">Upcoming registrations</h2><p class="sectionDescription"></p><div id="registrations" class="registrationGrid"></div><div id="registrationsEmpty" class="empty">No upcoming registrations recorded yet.</div></section><details class="card vacationCard" id="vacationDetails"><summary id="vacationSummary">🏖️ Vacation settings</summary><p class="sectionDescription">Sessions during your vacation will be skipped.</p><div class="dateGrid"><label>Away from<input type="date" id="pauseFrom"></label><label>Returning<input type="date" id="pauseUntil"></label></div><button id="saveVacationButton" class="secondaryButton" disabled>Save vacation dates</button><button id="clearVacationButton" class="secondaryButton" disabled>Clear vacation dates</button><div id="vacationStatus" class="vacationStatus"></div><div id="vacationMessage" class="message"></div></details><section class="card"><h2 class="sectionTitle">Last automation run</h2><div id="latestResult" class="latest"><div id="latestMessage" class="statusTitle">No result recorded yet</div><div id="latestDetail" class="description">The next automated run will update this section.</div></div></section></section>
 <section id="adminView" class="view"><section class="card"><h2 class="sectionTitle">Automation health</h2><div id="scheduleHealth" class="healthLine">⚪ Cron-job: awaiting live check</div><div id="githubHealth" class="healthLine">⚪ GitHub workflow: awaiting live check</div><div class="smallNote">Health checks are refreshed by a separate GitHub workflow approximately every two hours. Status may be delayed. No secret tokens are stored on this page.</div></section><section class="card primaryCard"><h2 class="sectionTitle">Registration performance</h2><p class="sectionDescription">Most recent 20 automation attempts.</p><div class="metricGrid"><div class="metric"><div id="successRate" class="metricValue">—</div><div class="metricLabel">Success rate</div></div><div class="metric"><div id="averageTime" class="metricValue">—</div><div class="metricLabel">Average completion</div></div><div class="metric"><div id="fastestTime" class="metricValue">—</div><div class="metricLabel">Fastest completion</div></div><div class="metric"><div id="attemptCount" class="metricValue">0</div><div class="metricLabel">Attempts retained</div></div></div></section><section class="card"><h2 class="sectionTitle">Recent attempts</h2><div id="attempts"></div><div id="attemptsEmpty" class="empty">No registration attempts recorded yet.</div></section></section><div id="connection" class="connection">Starting application...</div></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
@@ -91,19 +101,10 @@ function updateDatesAndCountdowns(){
  const now=Date.now();const trigger=nextFridayAt(18,45,now);const release=nextFridayAt(19,0,now);
  const registrationWindow=reginaCalendarDate(release);const fridayMidnight=new Date(Date.UTC(registrationWindow.getUTCFullYear(),registrationWindow.getUTCMonth(),registrationWindow.getUTCDate()));
  targetWednesday=addCalendarDays(fridayMidnight,5);targetFriday=addCalendarDays(fridayMidnight,7);
- $("nextRunDate").textContent=sessionLongDate(registrationWindow);
+
  $("wednesdayDate").textContent=sessionShortNoWeekday(targetWednesday);$("fridayDate").textContent=sessionShortNoWeekday(targetFriday);
- if(settingsLoaded && !settings.enabled){
-   $("triggerCountdown").textContent="PAUSED";
-   $("signupCountdown").textContent="PAUSED";
- }else{
-   $("triggerCountdown").textContent=friendlyCountdown(trigger-now);
-   $("signupCountdown").textContent=friendlyCountdown(release-now);
- }
  if(settingsLoaded){updateVacationSummary();displayDay(settings.wednesdayEnabled,"wednesdayBadge","wednesdayButton","Wednesday",targetWednesday);displayDay(settings.fridayEnabled,"fridayBadge","fridayButton","Friday",targetFriday)}
- if(settingsLoaded && !settings.enabled){$("countdownNote").textContent="Paused. No bookings will be made.";}
- else if(trigger>release){$("countdownNote").textContent="This week's 6:45 PM trigger time has passed. Registration opens at 7:00 PM; the trigger countdown now shows next Friday."}
- else{$("countdownNote").textContent="Scheduled times, not confirmed execution."}
+
 }
 function friendlyCountdown(ms){
  let t=Math.max(0,Math.ceil(ms/1000));
@@ -180,6 +181,46 @@ try{
  $("fridayButton").onclick=async()=>{try{$("fridayButton").disabled=true;await updateControl({fridayEnabled:!settings.fridayEnabled})}catch(e){showConnectionError(e.message);$("fridayButton").disabled=false}};
  $("saveVacationButton").onclick=async()=>{const a=$("pauseFrom").value||null,r=$("pauseUntil").value||null;if((a&&!r)||(!a&&r)||(a&&r&&r<=a)){$("vacationMessage").textContent="Enter both dates, with the returning date after the away date.";$("vacationMessage").className="message error";return}try{$("saveVacationButton").disabled=true;await updateControl({pauseFrom:a,pauseUntil:r});$("vacationMessage").textContent="Vacation dates saved.";$("vacationMessage").className="message success"}catch(e){$("vacationMessage").textContent=e.message;$("vacationMessage").className="message error"}finally{$("saveVacationButton").disabled=false}};
  $("clearVacationButton").onclick=async()=>{try{$("clearVacationButton").disabled=true;await updateControl({pauseFrom:null,pauseUntil:null});$("vacationMessage").textContent="Vacation dates cleared.";$("vacationMessage").className="message success"}catch(e){$("vacationMessage").textContent=e.message}finally{$("clearVacationButton").disabled=false}};
+ let liveSnapshot=null;
+ function showLiveStatus(){
+   const card=$("liveRunCard"),title=$("liveRunTitle"),detail=$("liveRunDetail"),timer=$("liveRunTimer");
+   card.classList.add("hidden");timer.classList.add("hidden");
+   if(!liveSnapshot)return;
+   const d=liveSnapshot;
+   const updated=d.updatedAt?.toDate?.();
+   const age=updated?Date.now()-updated.getTime():Infinity;
+   // Ignore stale reports from previous weeks or old test runs.
+   if(age>30*60*1000||age< -60*1000)return;
+   const state=String(d.state||"");
+   if(["started","preparing","waiting","registering"].includes(state)){
+     card.classList.remove("hidden");
+     if(age>20*1000){
+       card.classList.add("liveStale");title.textContent="⚠️ Program not responding";
+       detail.textContent="No recent update from GitHub. Check Actions.";return;
+     }
+     card.classList.remove("liveStale");
+     if(state==="started"){title.textContent="🟢 GitHub program started";detail.textContent="Reading signup settings.";}
+     if(state==="preparing"){title.textContent="🟢 Program running";detail.textContent="Signing in and preparing.";}
+     if(state==="waiting"){
+       title.textContent="🟢 Program running · Waiting for registration";
+       detail.textContent="Time reported by the running program (updates about every 5 seconds).";
+       if(Number.isFinite(d.remainingSeconds)){
+         const n=Math.max(0,Math.floor(d.remainingSeconds));
+         timer.textContent=`${Math.floor(n/60)}m ${String(n%60).padStart(2,"0")}s`;
+         timer.classList.remove("hidden");
+       }
+     }
+     if(state==="registering"){title.textContent="🔵 Registration in progress";detail.textContent="Program is attempting bookings.";}
+   }else if(["success","partial","failed"].includes(state)&&age<20*60*1000){
+     card.classList.remove("hidden");card.classList.remove("liveStale");
+     title.textContent=state==="success"?"✅ Registration completed":state==="partial"?"🟡 Registration partially completed":"🔴 Registration failed";
+     detail.textContent="See Last automation run for details.";
+   }
+ }
+ db.collection("status").doc("live").onSnapshot(s=>{liveSnapshot=s.exists?s.data():null;showLiveStatus()},()=>{
+   liveSnapshot=null;$("liveRunCard").classList.add("hidden");
+ });
+ setInterval(showLiveStatus,1000);
  db.collection("status").doc("health").onSnapshot(s=>{
    healthSnapshot=s.exists?s.data():null;healthError=false;displayMaster();
    if(!s.exists){$("scheduleHealth").textContent="⚪ Cron-job: no monitoring result yet";return;}
