@@ -63,6 +63,14 @@
 .liveTitle{font-size:17px;font-weight:800;line-height:1.35}
 .liveDetail{font-size:12px;color:#475569;margin-top:5px;line-height:1.4}
 .liveTimer{font-size:27px;font-weight:850;font-variant-numeric:tabular-nums;margin-top:8px;color:#1d4ed8}
+</style><style>
+/* Main signup control follows the saved ON/OFF switch, not historical health data. */
+.primaryCard.masterEnabled{background:#dcfce7!important;border:2px solid #4ade80!important;box-shadow:0 1px 5px #16653416}
+.primaryCard.masterDisabled{background:#ffe4e6!important;border:2px solid #fda4af!important;box-shadow:0 1px 5px #9f123916}
+.primaryCard.masterError{background:#fff7ed!important;border:2px solid #fdba74!important}
+.primaryCard.masterEnabled .statusTitle{color:#14532d}
+.primaryCard.masterDisabled .statusTitle{color:#881337}
+.primaryCard.masterError .statusTitle{color:#9a3412}
 </style></head><body><main class="container"><header class="appHeader"><div class="appName">🏓 Pickleball Signup</div><button id="adminTab" class="navButton" type="button" aria-label="Open admin">⚙ Admin</button><button id="controlsTab" class="navButton hidden" type="button" aria-label="Back to signup controls">‹ Back</button></header>
 <section id="controlsView" class="view active">
 <section class="card primaryCard"><div class="statusRow"><span id="statusDot" class="dot"></span><div><h2 id="statusTitle" class="statusTitle">Connecting...</h2><div id="vacationBadge" class="vacationBadge hidden"></div><div id="statusDescription" class="description hidden"></div></div></div><button id="toggleButton" class="mainButton loadingButton" disabled>Connecting...</button><div id="mainMessage" class="message hidden" role="alert"></div></section>
@@ -139,34 +147,19 @@ function displayMaster(){
  updateVacationBadge();
  const on=settings.enabled;
  $("pausedSelectionNote").classList.toggle("hidden",on);
- const dot=$("statusDot"), title=$("statusTitle"), description=$("statusDescription");
- const button=$("toggleButton");
+ const card=document.querySelector(".primaryCard");
+ const dot=$("statusDot"),title=$("statusTitle"),button=$("toggleButton");
+ card.classList.remove("masterEnabled","masterDisabled","masterError");
+ // Only show ON/OFF after a valid Firebase settings snapshot. No stale health warnings.
+ if(!settingsLoaded||controlError){
+   card.classList.add("masterError");dot.className="dot warning";
+   title.textContent="Connection unavailable";button.disabled=true;return;
+ }
+ card.classList.add(on?"masterEnabled":"masterDisabled");
+ dot.className="dot "+(on?"on":"off");
+ title.textContent=on?"Automatic signup is ON":"Automatic signup is OFF";
  button.textContent=on?"Pause signups":"Resume signups";
  button.className="mainButton "+(on?"pause":"resume");button.disabled=false;
- if(!on){dot.className="dot off";title.textContent="Automatic signup is OFF";description.textContent="Signups are paused. No sessions will be booked until signup is resumed.";return;}
- if(controlError||controlFromCache||!navigator.onLine||Date.now()-lastControlUpdate>4*3600000){dot.className="dot warning";title.textContent="Signup ON · Connection check needed";return;}
- if(!bookable(settings.wednesdayEnabled,targetWednesday)&&!bookable(settings.fridayEnabled,targetFriday)){
-   dot.className="dot warning";
-   const wed=vacationCovers(targetWednesday),fri=vacationCovers(targetFriday);
-   title.textContent=wed&&fri?"Vacation active · No bookings planned":
-      (wed||fri)?"Signup ON · No bookings planned":"Signup ON · No sessions selected";
-   return;
- }
- const d=healthSnapshot;
- if(healthError||!d){dot.className="dot warning";title.textContent="Signup ON · Status not verified";description.textContent="Cannot confirm the scheduler and GitHub workflow. Check Admin.";return;}
- const checked=d.checkedAt?.toDate?.();
- const stale=!checked||Date.now()-checked.getTime()>4*3600000;
- const cron=d.cron?.state, github=d.github?.state;
- if(cron==="disabled"||github==="disabled"){
-   dot.className="dot off";title.textContent="Signup ON · Action needed";
-   description.textContent=(cron==="disabled"?"Cron-job is disabled. ":"")+(github==="disabled"?"GitHub workflow is disabled.":"")+" Check Admin.";return;
- }
- if(stale||cron!=="enabled"||github!=="enabled"){
-   dot.className="dot warning";title.textContent="Signup ON · Check required";
-   description.textContent="Automation health is unknown or outdated. Check Admin.";return;
- }
- dot.className="dot on";title.textContent="Automatic signup is ON · Ready";
- description.textContent="Signup enabled. Scheduler and GitHub are ready.";
 }
 
 function displayDay(on,b,bn,label,date){$(b).textContent=on?"✓ Included":"✕ Skipped";$(b).className="badge "+(on?"badgeIncluded":"badgeSkipped");$(bn).textContent=(on?"Skip ":"Include ")+sessionShortNoWeekday(date);$(bn).className=on?"includedButton":"skippedButton";$(bn).disabled=false;const card=$(b).closest(".dayCard");card.dataset.selection=on?"included":"skipped";card.classList.toggle("sessionIncluded",on);card.classList.toggle("sessionSkipped",!on)}
